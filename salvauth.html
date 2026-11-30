@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salvation Authenticator</title>
+<style>
+  :root {
+    --bg: #f4f2ec;
+    --panel: #ffffff;
+    --ink: #1f2330;
+    --muted: #6b7080;
+    --line: #e2dfd6;
+    --accent: #b8902f;
+    --accent-ink: #ffffff;
+    --ok: #2f7d4f;
+    --warn: #b7791f;
+    --bad: #c0392b;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161c; --panel: #1d2028; --ink: #e8e6e1; --muted: #9a9fae;
+      --line: #2e323d; --accent: #d9b350; --accent-ink: #1a1a1a;
+      --ok: #5fc48a; --warn: #e3a948; --bad: #ff6b5b;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161c; --panel: #1d2028; --ink: #e8e6e1; --muted: #9a9fae;
+    --line: #2e323d; --accent: #d9b350; --accent-ink: #1a1a1a;
+    --ok: #5fc48a; --warn: #e3a948; --bad: #ff6b5b;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    transition: background .6s;
+  }
+  header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
+  }
+  header .halo {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid var(--accent); box-shadow: 0 0 12px var(--accent);
+  }
+  header h1 { font-size: 18px; margin: 0; }
+  header small { color: var(--muted); display: block; font-size: 12px; }
+  header .spacer { flex: 1; }
+
+  main {
+    max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px;
+    display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px;
+  }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 18px 20px;
+  }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 14px; }
+  .setting { padding: 14px 0; border-top: 1px solid var(--line); }
+  .setting:first-of-type { border-top: 0; padding-top: 0; }
+  .setting label.title { font-weight: 600; display: block; margin-bottom: 4px; }
+  .setting .hint { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  select, button, input[type=range] { font: inherit; }
+  select {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  }
+  button {
+    padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+  .switch { position: relative; width: 44px; height: 24px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span {
+    position: absolute; inset: 0; border-radius: 24px; background: var(--line); transition: .2s; cursor: pointer;
+  }
+  .switch span::before {
+    content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+    border-radius: 50%; background: #fff; transition: .2s;
+  }
+  .switch input:checked + span { background: var(--accent); }
+  .switch input:checked + span::before { transform: translateX(20px); }
+  .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .dogma-value { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 3.5em; text-align: right; }
+
+  .sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; margin-top: 6px; }
+  .sources label { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+
+  .status {
+    border-radius: var(--radius); padding: 18px; text-align: center;
+    border: 2px solid var(--line); margin-bottom: 14px;
+  }
+  .status .big { font-size: 22px; font-weight: 800; letter-spacing: .02em; }
+  .status .sub { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .status.denied { border-color: var(--warn); }
+  .status.denied .big { color: var(--warn); }
+  .status.conflict { border-color: var(--bad); }
+  .status.conflict .big { color: var(--bad); }
+  .status.discrepancy { border-color: var(--bad); background: var(--bad); color: #fff; animation: flash .5s steps(2) infinite; }
+  .status.discrepancy .sub { color: #fff; }
+  .status.granted { border-color: var(--ok); background: linear-gradient(120deg, #f7c6e0, #c6e6f7, #d4f7c6, #f7eec6); color: #222; animation: drift 8s ease-in-out infinite alternate; background-size: 300% 300%; }
+  .status.granted .sub { color: #333; }
+  @keyframes flash { 50% { filter: brightness(1.6); } }
+  @keyframes drift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+  @media (prefers-reduced-motion: reduce) { .status { animation: none !important; } }
+
+  body.alarm { background: color-mix(in srgb, var(--bad) 18%, var(--bg)); }
+  body.groovy { background: color-mix(in srgb, #c6a4f7 18%, var(--bg)); }
+
+  .reasons { margin: 0; padding-left: 18px; font-size: 14px; }
+  .reasons li { margin: 3px 0; }
+
+  .log {
+    font: 12px/1.5 ui-monospace, Menlo, monospace; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+    height: 200px; overflow-y: auto; white-space: pre-wrap;
+  }
+  .log .t { color: var(--muted); }
+
+  .profile label { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; gap: 10px; }
+  .side { display: flex; flex-direction: column; gap: 20px; }
+  .boot { padding: 40px; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="halo" aria-hidden="true"></div>
+  <div>
+    <h1>Salvation Authenticator</h1>
+    <small>SALVAUTH · Heaven's IT · Settings</small>
+  </div>
+  <div class="spacer"></div>
+  <button id="themeBtn" title="Toggle light/dark">◐</button>
+</header>
+
+<main id="app"><div class="boot">Booting divine firmware…</div></main>
+
+<!-- ============================================================
+     Application code (TypeScript). Transpiled in the browser by
+     the TypeScript compiler loaded below — no build step needed.
+     ============================================================ -->
+<script type="text/typescript" id="salvauth-ts">
+// ---------- Domain model ----------
+
+type JudgmentMode = "black-and-white" | "gray";
+type StatusKind = "denied" | "conflict" | "discrepancy" | "granted";
+
+interface Settings {
+  denomination: string;          // a value from DENOMINATIONS, or "__ALL__"
+  dogma: number;                 // 0..100
+  originalSin: boolean;
+  judgmentMode: JudgmentMode;
+  eternalPunishment: boolean;
+  sourcesOfTruth: string[];
+}
+
+interface UserProfile {
+  ownsModernAppliances: boolean;
+  believesInHell: boolean;
+  requiresEvidence: boolean;
+}
+
+interface AuthResult {
+  kind: StatusKind;
+  headline: string;
+  detail: string;
+  reasons: string[];
+  reassignDenomination?: string;
+}
+
+// Alphabetical, as the help desk notes. Amish is first, Baptist is "the next one down".
+const DENOMINATIONS: readonly string[] = [
+  "Amish", "Baptist", "Calvinist", "Christian Science", "Church of England",
+  "Congregationalist", "Coptic Orthodox", "Eastern Orthodox", "Episcopalian",
+  "Evangelical", "Jehovah's Witnesses", "Latter-day Saints", "Lutheran",
+  "Mennonite", "Methodist", "Moravian", "Nazarene", "Pentecostal",
+  "Presbyterian", "Quaker", "Reformed", "Roman Catholic",
+  "Seventh-day Adventist", "Shaker", "Unitarian Universalist",
+  "United Church of Christ",
+];
+const DENOMINATIONS_CLAIMED_TOTAL = 4217;
+const SELECT_ALL = "__ALL__";
+
+const SOURCES_OF_TRUTH: readonly string[] = [
+  "Jesus", "Scripture", "Church Tradition", "Reason", "Science",
+  "Personal Experience", "Other Prophets", "Nature", "Philosophy",
+  "Conscience", "Poetry", "Good Vibrations",
+];
+
+const LOW_DOGMA = 20;
+
+const DEFAULT_SETTINGS: Settings = {
+  denomination: DENOMINATIONS[0],   // default = first alphabetically
+  dogma: 100,
+  originalSin: true,
+  judgmentMode: "black-and-white",
+  eternalPunishment: true,
+  sourcesOfTruth: ["Jesus"],
+};
+
+const DEFAULT_PROFILE: UserProfile = {
+  ownsModernAppliances: true,
+  believesInHell: false,
+  requiresEvidence: true,
+};
+
+// ---------- Rules engine ----------
+
+function activeStrictFeatures(s: Settings): string[] {
+  const f: string[] = [];
+  if (s.originalSin) f.push("Original Sin is enabled");
+  if (s.judgmentMode === "black-and-white") f.push("Judgment mode is Black & White");
+  if (s.eternalPunishment) f.push("Eternal Punishment is on");
+  if (s.sourcesOfTruth.length < SOURCES_OF_TRUTH.length)
+    f.push(`Only ${s.sourcesOfTruth.length || "zero"} of ${SOURCES_OF_TRUTH.length} sources of truth enabled`);
+  return f;
+}
+
+function authenticate(s: Settings, p: UserProfile): AuthResult {
+  if (s.denomination === SELECT_ALL) {
+    return {
+      kind: "conflict",
+      headline: "MAJOR DOCTRINAL CONFLICTS",
+      detail: `${DENOMINATIONS_CLAIMED_TOTAL.toLocaleString()} denominations selected simultaneously.`,
+      reasons: [
+        "Transubstantiation vs. memorialism: unresolved",
+        "Infant vs. believer's baptism: unresolved",
+        "Pacifism vs. crusades: unresolved",
+        "Select a single denomination",
+      ],
+    };
+  }
+
+  const strict = activeStrictFeatures(s);
+
+  if (s.dogma <= LOW_DOGMA) {
+    if (strict.length > 0) {
+      return {
+        kind: "discrepancy",
+        headline: "THEOLOGICAL DISCREPANCY",
+        detail: "“Damn the hell!” — dogma is off, but some features are still active.",
+        reasons: strict,
+      };
+    }
+    return {
+      kind: "granted",
+      headline: "ACCESS GRANTED",
+      detail: "It's all mellow now. Everything seems groovy.",
+      reasons: ["No errors", "No conflicts", "We're all vibrating together"],
+      reassignDenomination: "Unitarian Universalist",
+    };
+  }
+
+  const reasons: string[] = [];
+  switch (s.denomination) {
+    case "Amish":
+      if (p.ownsModernAppliances) reasons.push("Amish profile: modern appliances detected");
+      break;
+    case "Baptist":
+      if (!p.believesInHell) reasons.push("Baptist profile: belief in hell required");
+      break;
+    case "Unitarian Universalist":
+      reasons.push(`Unitarian Universalist is incompatible with dogma at ${s.dogma}%`);
+      break;
+  }
+  if (p.requiresEvidence && s.dogma > LOW_DOGMA)
+    reasons.push(`User requires evidence; dogma is set to ${s.dogma}%`);
+
+  if (reasons.length > 0) {
+    return {
+      kind: "denied",
+      headline: "ACCESS DENIED",
+      detail: `Denomination: ${s.denomination}`,
+      reasons,
+    };
+  }
+  return {
+    kind: "granted",
+    headline: "ACCESS GRANTED",
+    detail: `Authenticated as ${s.denomination}.`,
+    reasons: ["Profile matches denomination requirements"],
+  };
+}
+
+// ---------- State ----------
+
+let settings: Settings = structuredClone(DEFAULT_SETTINGS);
+let profile: UserProfile = structuredClone(DEFAULT_PROFILE);
+let lastKind: StatusKind | null = null;
+
+// ---------- DOM helpers ----------
+
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K, attrs: Record<string, string> = {}, ...children: (Node | string)[]
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  for (const c of children) node.append(c);
+  return node;
+}
+
+function $(id: string): HTMLElement {
+  const n = document.getElementById(id);
+  if (!n) throw new Error(`Missing #${id}`);
+  return n;
+}
+
+function log(msg: string): void {
+  const box = document.getElementById("log");
+  if (!box) return;
+  const time = new Date().toLocaleTimeString();
+  const line = el("div", {}, el("span", { class: "t" }, `[${time}] `), msg);
+  box.append(line);
+  box.scrollTop = box.scrollHeight;
+}
+
+function toggle(id: string, checked: boolean): HTMLLabelElement {
+  const input = el("input", { type: "checkbox", id });
+  input.checked = checked;
+  return el("label", { class: "switch" }, input, el("span"));
+}
+
+// ---------- Rendering ----------
+
+function renderShell(): void {
+  const app = $("app");
+  app.innerHTML = "";
+
+  // Settings card
+  const denomSelect = el("select", { id: "denomination" });
+  for (const d of DENOMINATIONS) denomSelect.append(el("option", { value: d }, d));
+  denomSelect.append(el("option", { value: "", disabled: "" }, "──────────"));
+  denomSelect.append(el("option", { value: SELECT_ALL }, `Select all (${DENOMINATIONS_CLAIMED_TOTAL.toLocaleString()})`));
+  denomSelect.append(el("option", { value: "Unaffiliated", disabled: "" }, "Unaffiliated (not supported)"));
+
+  const dogmaRange = el("input", { type: "range", id: "dogma", min: "0", max: "100", step: "5" });
+
+  const judgment = el("div", { class: "seg", role: "group", "aria-label": "Judgment mode" },
+    el("button", { "data-mode": "black-and-white", type: "button" }, "Black & White"),
+    el("button", { "data-mode": "gray", type: "button" }, "Gray"),
+  );
+
+  const sources = el("div", { class: "sources", id: "sources" });
+  for (const src of SOURCES_OF_TRUTH) {
+    const cb = el("input", { type: "checkbox", value: src });
+    sources.append(el("label", {}, cb, src));
+  }
+
+  const settingsCard = el("section", { class: "card" },
+    el("h2", {}, "Settings"),
+
+    el("div", { class: "setting" },
+      el("label", { class: "title", for: "denomination" }, "Denomination"),
+      denomSelect,
+      el("p", { class: "hint" }, `Showing ${DENOMINATIONS.length} of ${DENOMINATIONS_CLAIMED_TOTAL.toLocaleString()}. Listed alphabetically; the default is the first entry. Christian denominations only.`),
+    ),
+
+    el("div", { class: "setting" },
+      el("label", { class: "title", for: "dogma" }, "Dogma"),
+      el("div", { class: "row" }, dogmaRange, el("span", { class: "dogma-value", id: "dogmaValue" })),
+    ),
+
+    el("div", { class: "setting row" },
+      el("div", { style: "flex:1" },
+        el("label", { class: "title", for: "originalSin" }, "Original Sin"),
+        el("p", { class: "hint" }, "Inherited by default."),
+      ),
+      toggle("originalSin", settings.originalSin),
+    ),
+
+    el("div", { class: "setting row" },
+      el("div", { style: "flex:1" },
+        el("label", { class: "title" }, "Judgment Mode"),
+      ),
+      judgment,
+    ),
+
+    el("div", { class: "setting row" },
+      el("div", { style: "flex:1" },
+        el("label", { class: "title", for: "eternalPunishment" }, "Eternal Punishment"),
+      ),
+      toggle("eternalPunishment", settings.eternalPunishment),
+    ),
+
+    el("div", { class: "setting" },
+      el("div", { class: "row" },
+        el("label", { class: "title", style: "flex:1" }, "Sources of Truth"),
+        el("button", { id: "allSources", type: "button" }, "Enable all"),
+      ),
+      sources,
+    ),
+
+    el("div", { class: "setting row" },
+      el("button", { id: "reset", type: "button" }, "Restore factory defaults"),
+    ),
+  );
+
+  // Side column: status, profile, log
+  const statusCard = el("section", { class: "card" },
+    el("h2", {}, "Authentication status"),
+    el("div", { class: "status", id: "status" },
+      el("div", { class: "big", id: "statusHeadline" }),
+      el("div", { class: "sub", id: "statusDetail" }),
+    ),
+    el("ul", { class: "reasons", id: "reasons" }),
+  );
+
+  const profileCard = el("section", { class: "card profile" },
+    el("h2", {}, "Detected user profile"),
+    el("label", {}, "Owns modern appliances", toggle("pAppliances", profile.ownsModernAppliances)),
+    el("label", {}, "Believes in hell", toggle("pHell", profile.believesInHell)),
+    el("label", {}, "Requires evidence", toggle("pEvidence", profile.requiresEvidence)),
+  );
+
+  const logCard = el("section", { class: "card" },
+    el("h2", {}, "Event log"),
+    el("div", { class: "log", id: "log" }),
+    el("div", { class: "row", style: "margin-top:10px" },
+      el("button", { id: "survey", type: "button" }, "Customer satisfaction survey"),
+    ),
+  );
+
+  app.append(settingsCard, el("div", { class: "side" }, statusCard, profileCard, logCard));
+  wire();
+}
+
+function syncControls(): void {
+  ($("denomination") as HTMLSelectElement).value = settings.denomination;
+  ($("dogma") as HTMLInputElement).value = String(settings.dogma);
+  $("dogmaValue").textContent = settings.dogma === 100 ? "MAX" : settings.dogma === 0 ? "OFF" : `${settings.dogma}%`;
+  ($("originalSin") as HTMLInputElement).checked = settings.originalSin;
+  ($("eternalPunishment") as HTMLInputElement).checked = settings.eternalPunishment;
+  document.querySelectorAll<HTMLButtonElement>(".seg button").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.mode === settings.judgmentMode)));
+  document.querySelectorAll<HTMLInputElement>("#sources input").forEach(cb =>
+    cb.checked = settings.sourcesOfTruth.includes(cb.value));
+  ($("pAppliances") as HTMLInputElement).checked = profile.ownsModernAppliances;
+  ($("pHell") as HTMLInputElement).checked = profile.believesInHell;
+  ($("pEvidence") as HTMLInputElement).checked = profile.requiresEvidence;
+}
+
+function evaluate(): void {
+  const result = authenticate(settings, profile);
+
+  if (result.reassignDenomination && settings.denomination !== result.reassignDenomination) {
+    log(`Denomination auto-reassigned: ${settings.denomination === SELECT_ALL ? "All" : settings.denomination} → ${result.reassignDenomination}`);
+    settings.denomination = result.reassignDenomination;
+  }
+
+  syncControls();
+
+  const status = $("status");
+  status.className = `status ${result.kind}`;
+  $("statusHeadline").textContent = result.headline;
+  $("statusDetail").textContent = result.detail;
+  const ul = $("reasons");
+  ul.innerHTML = "";
+  for (const r of result.reasons) ul.append(el("li", {}, r));
+
+  document.body.classList.toggle("alarm", result.kind === "discrepancy");
+  document.body.classList.toggle("groovy", result.kind === "granted" && !!result.reassignDenomination);
+
+  if (result.kind !== lastKind) {
+    log(`Status: ${result.headline}`);
+    lastKind = result.kind;
+  }
+}
+
+// ---------- Event wiring ----------
+
+function wire(): void {
+  $("denomination").addEventListener("change", e => {
+    settings.denomination = (e.target as HTMLSelectElement).value;
+    log(`Denomination set to ${settings.denomination === SELECT_ALL ? "ALL" : settings.denomination}`);
+    evaluate();
+  });
+
+  $("dogma").addEventListener("input", e => {
+    settings.dogma = Number((e.target as HTMLInputElement).value);
+    evaluate();
+  });
+  $("dogma").addEventListener("change", () => log(`Dogma set to ${settings.dogma}%`));
+
+  $("originalSin").addEventListener("change", e => {
+    settings.originalSin = (e.target as HTMLInputElement).checked;
+    log(`Original Sin ${settings.originalSin ? "enabled" : "disabled"}`);
+    evaluate();
+  });
+
+  $("eternalPunishment").addEventListener("change", e => {
+    settings.eternalPunishment = (e.target as HTMLInputElement).checked;
+    log(`Eternal Punishment ${settings.eternalPunishment ? "on" : "off"}`);
+    evaluate();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>(".seg button").forEach(b =>
+    b.addEventListener("click", () => {
+      settings.judgmentMode = b.dataset.mode as JudgmentMode;
+      log(`Judgment mode: ${b.textContent}`);
+      evaluate();
+    }));
+
+  $("sources").addEventListener("change", () => {
+    settings.sourcesOfTruth = Array.from(
+      document.querySelectorAll<HTMLInputElement>("#sources input:checked"), cb => cb.value);
+    log(`Sources of truth: ${settings.sourcesOfTruth.join(", ") || "none"}`);
+    evaluate();
+  });
+
+  $("allSources").addEventListener("click", () => {
+    settings.sourcesOfTruth = [...SOURCES_OF_TRUTH];
+    log("All sources of truth enabled");
+    evaluate();
+  });
+
+  $("reset").addEventListener("click", () => {
+    settings = structuredClone(DEFAULT_SETTINGS);
+    profile = structuredClone(DEFAULT_PROFILE);
+    log("Factory defaults restored");
+    evaluate();
+  });
+
+  const bindProfile = (id: string, key: keyof UserProfile, label: string) =>
+    $(id).addEventListener("change", e => {
+      profile[key] = (e.target as HTMLInputElement).checked;
+      log(`Profile: ${label} = ${profile[key]}`);
+      evaluate();
+    });
+  bindProfile("pAppliances", "ownsModernAppliances", "owns modern appliances");
+  bindProfile("pHell", "believesInHell", "believes in hell");
+  bindProfile("pEvidence", "requiresEvidence", "requires evidence");
+
+  $("survey").addEventListener("click", () => {
+    log("Would you like to take the customer satisfaction survey?");
+    log("User: “Damn it!”");
+  });
+}
+
+// ---------- Boot ----------
+
+renderShell();
+log("Heaven's IT — Salvation Authenticator v1.0 online");
+evaluate();
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/typescript/5.4.5/typescript.min.js"></script>
+<script>
+  // Theme toggle (plain JS so it works even if TS fails to load)
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme
+      ? root.dataset.theme === "dark"
+      : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+  });
+
+  // Transpile and run the embedded TypeScript.
+  (function () {
+    const app = document.getElementById("app");
+    if (typeof ts === "undefined") {
+      app.innerHTML = '<div class="boot">Could not load the TypeScript compiler (network needed for cdnjs).</div>';
+      return;
+    }
+    const src = document.getElementById("salvauth-ts").textContent;
+    const out = ts.transpileModule(src, {
+      compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.None }
+    });
+    try {
+      new Function(out.outputText)();
+    } catch (err) {
+      console.error(err);
+      app.innerHTML = '<div class="boot">Startup error: ' + String(err) + '</div>';
+    }
+  })();
+</script>
+</body>
+</html>
