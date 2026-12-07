@@ -1,0 +1,298 @@
+<!doctype html>
+<!--
+  ============================================================================
+  A Very Short Introduction to Artificial Intelligence: OLLI-RU, Winter 2027
+  Resource page for a five-session class taught by Frank Wallace.
+
+  How this page was made
+  ----------------------
+  This page was written by Claude (an AI model from Anthropic), working inside
+  Claude Code, at Frank's direction. Frank described what he wanted in plain
+  English; the AI wrote the HTML, CSS and TypeScript you see here.
+
+  It is deliberately ONE file with NO build step, so that anyone can use
+  "View Page Source" and read the whole thing top to bottom:
+    1. HTML   - the content (works even if scripts are turned off)
+    2. CSS    - the look, inside <style>
+    3. TypeScript - small enhancements, inside <script type="text/typescript">,
+       translated to JavaScript by the TypeScript compiler right in your browser.
+  ============================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Very Short Introduction to Artificial Intelligence | OLLI-RU Winter 2027</title>
+<meta name="description" content="OLLI-RU Winter 2027: A Very Short Introduction to Artificial Intelligence with Frank Wallace. Five Fridays, January 8 to February 5, 2027, 10:30 a.m. to noon.">
+<meta name="generator" content="Claude (Anthropic), via Claude Code">
+<meta name="version" content="1.0 (2026-12-07)">
+<meta property="og:title" content="A Very Short Introduction to Artificial Intelligence">
+<meta property="og:description" content="OLLI-RU Winter 2027. Five Fridays, January 8 to February 5, 2027, 10:30 a.m. to noon.">
+<style>
+  :root {
+    --ink: #1c1d22; --muted: #5b5d68; --line: #dfe1e6; --panel: #f5f6f9;
+    --accent: #2948c7; --accent-soft: #e8ecfb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); background: #fff;
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 32px; }
+
+  .presents a { color: inherit; text-decoration: none; }
+  .presents a:hover { text-decoration: underline; }
+  .event a { color: var(--accent); }
+  .presents { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.85rem; color: var(--accent); font-weight: 600; margin: 0; }
+  h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: 8px 0 4px; letter-spacing: -0.02em; }
+  .subtitle { font-size: 1.25rem; color: var(--muted); margin: 0 0 28px; }
+
+  .event { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; padding: 20px 24px;
+           background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px; }
+  .event dt { font-weight: 600; color: var(--muted); }
+  .event dd { margin: 0; }
+  .countdown { min-height: 1.6em; color: var(--accent); font-weight: 600; margin: 0 0 8px; }
+  .actions button {
+    font: inherit; font-size: 0.95rem; padding: 6px 14px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--accent); background: #fff; color: var(--accent);
+  }
+  .actions button:hover { background: var(--accent-soft); }
+
+  .people-link { margin: 20px 0 0; padding: 12px 18px; border: 1px solid var(--line); border-radius: 10px; }
+  .people-link a { color: var(--accent); font-weight: 700; font-size: 1.05rem; }
+  .people-link .meta { color: var(--muted); }
+
+  .materials { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .materials li { padding: 14px 18px; border: 1px solid var(--line); border-radius: 10px; }
+  .materials .session { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 6px; }
+  .materials .session strong { font-size: 1.05rem; }
+  .materials .date { color: var(--muted); font-size: 0.95rem; }
+  .materials .files { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+  .materials .files li { padding: 0; border: 0; border-radius: 0; }
+  .materials a { color: var(--accent); font-weight: 600; }
+  .materials .pending { color: var(--muted); font-style: italic; font-size: 0.95rem; }
+
+  .notice { margin: 36px 0; padding: 16px 20px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+  .notice strong { display: block; font-size: 1.1rem; }
+
+  h2 { font-size: 1.4rem; margin: 40px 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 16px; }
+
+  footer { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+  footer code { background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+  footer .version { margin: 12px 0 0; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <p class="presents"><a href="https://olliru.rutgers.edu/">OLLI-RU</a> &middot; Winter 2027</p>
+  <h1>A Very Short Introduction to Artificial Intelligence</h1>
+  <p class="subtitle">What AI is, how it works, and what it means for you</p>
+
+  <dl class="event">
+    <dt>Host</dt>       <dd><a href="https://olliru.rutgers.edu/">Osher Lifelong Learning Institute at Rutgers University (OLLI-RU)</a></dd>
+    <dt>Instructor</dt> <dd>Frank Wallace, Software Engineer</dd>
+    <dt>When</dt>       <dd>Five Fridays, <time datetime="2027-01-08">January 8</time> to <time datetime="2027-02-05">February 5, 2027</time></dd>
+    <dt>Time</dt>       <dd>10:30 a.m. to noon</dd>
+  </dl>
+  <p class="countdown" id="countdown" aria-live="polite"></p>
+  <p class="actions"><button type="button" id="add-to-calendar" hidden>Add all 5 sessions to my calendar</button></p>
+
+  <!-- AI People: links to the Picture Grid page (built in the pic_grid project), which loads
+       its default list, ai_people_list1.csv. -->
+  <p class="people-link">
+    <a href="https://faw987.github.io/pic_grid.html" target="_blank" rel="noopener">AI People</a><span class="meta">: a picture grid of some of the people shaping artificial intelligence</span>
+  </p>
+
+  <h2>Class Materials</h2>
+  <p class="lead">Slides and a handout for each session will be posted here.</p>
+  <!-- One entry per session. When a file is ready, put it in slides/ or handouts/ and replace
+       the "coming soon" line with View | Download links, like this:
+         <a href="slides/session1.pdf" target="_blank" rel="noopener">View</a> |
+         <a href="slides/session1.pdf" download>Download</a>
+       (The TypeScript at the bottom also has a SESSIONS list that drives the countdown
+        and the calendar file; keep its dates in step with these.) -->
+  <ul class="materials">
+    <li>
+      <div class="session"><strong>Session 1</strong><span class="date">Friday, January 8, 2027</span></div>
+      <ul class="files">
+        <li>Slides: <span class="pending">coming soon</span></li>
+        <li>Handout: <span class="pending">coming soon</span></li>
+      </ul>
+    </li>
+    <li>
+      <div class="session"><strong>Session 2</strong><span class="date">Friday, January 15, 2027</span></div>
+      <ul class="files">
+        <li>Slides: <span class="pending">coming soon</span></li>
+        <li>Handout: <span class="pending">coming soon</span></li>
+      </ul>
+    </li>
+    <li>
+      <div class="session"><strong>Session 3</strong><span class="date">Friday, January 22, 2027</span></div>
+      <ul class="files">
+        <li>Slides: <span class="pending">coming soon</span></li>
+        <li>Handout: <span class="pending">coming soon</span></li>
+      </ul>
+    </li>
+    <li>
+      <div class="session"><strong>Session 4</strong><span class="date">Friday, January 29, 2027</span></div>
+      <ul class="files">
+        <li>Slides: <span class="pending">coming soon</span></li>
+        <li>Handout: <span class="pending">coming soon</span></li>
+      </ul>
+    </li>
+    <li>
+      <div class="session"><strong>Session 5</strong><span class="date">Friday, February 5, 2027</span></div>
+      <ul class="files">
+        <li>Slides: <span class="pending">coming soon</span></li>
+        <li>Handout: <span class="pending">coming soon</span></li>
+      </ul>
+    </li>
+  </ul>
+
+  <div class="notice">
+    <strong>This page is under construction. Check back soon!</strong>
+    More will be added here as the class gets closer.
+  </div>
+</main>
+
+<footer>
+  <p>
+    <strong>About this page:</strong> it was written by <em>Claude</em>, an AI model from Anthropic,
+    working inside <em>Claude Code</em>, at Frank's direction. In other words, it was vibe coded.
+    It is one file with no build step, so you can see exactly how it works: in your browser choose
+    <code>View Page Source</code> (in Chrome or Edge press <code>Ctrl+U</code>, or <code>⌥⌘U</code> on a Mac).
+  </p>
+  <!-- VERSION: bump this line (and the version meta tag in <head>) with each published change. -->
+  <p class="version">Version 1.0 &middot; <time datetime="2026-12-07">December 7, 2026</time></p>
+</footer>
+
+<!--
+  The program below is TypeScript, embedded as-is. Browsers can't run TypeScript directly,
+  so the TypeScript compiler (loaded from cdnjs, further down) translates it to JavaScript
+  when the page opens. Edit it right here; no build step. (Types are stripped, not checked.)
+-->
+<script type="text/typescript" id="app-ts">
+// ---------------------------------------------------------------------------
+// 1. The class, described once, so the countdown and calendar file agree.
+//    Times are US Eastern standard time (-05:00); the whole class is in winter.
+// ---------------------------------------------------------------------------
+interface ClassSeries {
+  title: string;
+  instructor: string;
+  sessions: Date[];     // start of each session
+  durationMinutes: number;
+}
+
+const CLASS: ClassSeries = {
+  title: "OLLI-RU: A Very Short Introduction to AI",
+  instructor: "Frank Wallace",
+  sessions: [
+    "2027-01-08", "2027-01-15", "2027-01-22", "2027-01-29", "2027-02-05",
+  ].map((day) => new Date(`${day}T10:30:00-05:00`)),
+  durationMinutes: 90, // 10:30 a.m. to noon
+};
+
+// ---------------------------------------------------------------------------
+// 2. Countdown: "18 days until Session 1", "Session 3 is tomorrow!", and so on.
+// ---------------------------------------------------------------------------
+function countdownText(now: Date, c: ClassSeries): string {
+  const endOf = (start: Date) => new Date(start.getTime() + c.durationMinutes * 60_000);
+
+  for (let i = 0; i < c.sessions.length; i++) {
+    const start = c.sessions[i];
+    const n = i + 1;
+    if (now >= start && now < endOf(start)) return `Session ${n} is happening right now!`;
+    if (now < start) {
+      // Compare calendar days in the visitor's own time zone.
+      const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      const days = Math.round((startOfDay(start) - startOfDay(now)) / 86_400_000);
+      const localTime = start.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      if (days === 0) return `Session ${n} is today at ${localTime}!`;
+      if (days === 1) return `Session ${n} is tomorrow at ${localTime}!`;
+      return `${days} days until Session ${n}.`;
+    }
+  }
+  return "Thank you to everyone who took the class! Materials will stay posted here.";
+}
+
+// ---------------------------------------------------------------------------
+// 3. "Add to my calendar": builds a standard .ics file with one repeating
+//    event (weekly, 5 times) and downloads it. Works with Apple Calendar,
+//    Outlook and Google Calendar.
+// ---------------------------------------------------------------------------
+function icsTimestamp(d: Date): string {
+  // e.g. 20270108T153000Z  (UTC, no dashes or colons)
+  return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+
+function buildIcs(c: ClassSeries, pageUrl: string): string {
+  const first = c.sessions[0];
+  const end = new Date(first.getTime() + c.durationMinutes * 60_000);
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Frank Wallace//Very Short Intro to AI//EN",
+    "BEGIN:VEVENT",
+    "UID:short-intro-ai-w27@faw987.github.io",
+    `DTSTAMP:${icsTimestamp(new Date())}`,
+    `DTSTART:${icsTimestamp(first)}`,
+    `DTEND:${icsTimestamp(end)}`,
+    `RRULE:FREQ=WEEKLY;COUNT=${c.sessions.length}`,
+    `SUMMARY:${c.title}`,
+    `DESCRIPTION:Instructor: ${c.instructor}\\nMaterials: ${pageUrl}`,
+    `URL:${pageUrl}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+}
+
+function downloadIcs(c: ClassSeries): void {
+  const blob = new Blob([buildIcs(c, location.href)], { type: "text/calendar" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "short-intro-to-ai.ics";
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+// ---------------------------------------------------------------------------
+// 4. Wire it all up.
+// ---------------------------------------------------------------------------
+function main(): void {
+  const countdown = document.getElementById("countdown");
+  const tick = () => { if (countdown) countdown.textContent = countdownText(new Date(), CLASS); };
+  tick();
+  setInterval(tick, 60_000); // refresh once a minute
+
+  const button = document.getElementById("add-to-calendar") as HTMLButtonElement | null;
+  if (button && new Date() < CLASS.sessions[0]) {
+    button.hidden = false;
+    button.addEventListener("click", () => downloadIcs(CLASS));
+  }
+}
+
+main();
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/typescript/5.9.3/typescript.min.js"></script>
+<script>
+  // Translate the TypeScript above to JavaScript and run it.
+  // If the compiler can't load, the static HTML above still shows everything important.
+  (function () {
+    if (typeof ts === "undefined") return;
+    const source = document.getElementById("app-ts").textContent;
+    const out = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2020 },
+      reportDiagnostics: true,
+    });
+    for (const d of out.diagnostics || []) {
+      console.error("TypeScript:", ts.flattenDiagnosticMessageText(d.messageText, "\n"));
+    }
+    const script = document.createElement("script");
+    script.textContent = out.outputText + "\n//# sourceURL=short-intro-ai.ts";
+    document.body.appendChild(script);
+  })();
+</script>
+</body>
+</html>
