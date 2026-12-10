@@ -25,7 +25,7 @@
 <title>Vibe Coding Workshop | OLLI-RU Winter 2027</title>
 <meta name="description" content="OLLI-RU Winter 2027: Vibe Coding Workshop with Frank Wallace. Five Tuesdays, January 5 to February 2, 2027, 10:30 a.m. to noon.">
 <meta name="generator" content="Claude (Anthropic), via Claude Code">
-<meta name="version" content="1.0 (2026-12-07)">
+<meta name="version" content="2.0 (2026-12-10)">
 <meta property="og:title" content="Vibe Coding Workshop">
 <meta property="og:description" content="OLLI-RU Winter 2027. Five Tuesdays, January 5 to February 2, 2027, 10:30 a.m. to noon.">
 <style>
@@ -74,6 +74,16 @@
 
   .notice { margin: 36px 0; padding: 16px 20px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
   .notice strong { display: block; font-size: 1.1rem; }
+
+  .example { margin: 24px 0 0; padding: 16px 20px; border: 1px solid var(--line); border-radius: 10px; }
+  .example h3 { font-size: 1.15rem; margin: 0 0 4px; }
+  .example .label { font-weight: 600; margin: 14px 0 6px; }
+  .example .prompts { margin: 0; padding: 12px 14px; max-height: 18em; overflow-y: auto; white-space: pre-wrap;
+                      font: 0.92rem/1.5 system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+                      background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .example .links { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .example a { color: var(--accent); font-weight: 600; }
+  .example .meta { color: var(--muted); }
 
   h2 { font-size: 1.4rem; margin: 40px 0 6px; }
   .lead { color: var(--muted); margin: 0 0 16px; }
@@ -150,6 +160,39 @@
     </li>
   </ul>
 
+  <!-- Vibe coding example: the prompts that built the Macro Planner page (from input_prompts.txt),
+       a link to that page, and a lighthearted Twilight Zone clip. -->
+  <section class="example" aria-labelledby="example-title">
+    <h3 id="example-title">A Vibe Coding Example: Macro Planner</h3>
+    <p class="label">The prompts we used to build it:</p>
+    <pre class="prompts" tabindex="0" aria-label="Prompts used to build the Macro Planner page">Prompt 1:
+
+Please create a simple macro tracking application that eventually I will build into a larger fitness app that allows users to enter their gender, their height, their weight, and other things like their preferences.
+
+If they want to lose weight, gain weight, or maintain their weight, the amount of calories they burn in a day or their athletic activity should be considered. Then recommend to them the macros or nutrition they should be getting every day. Include the calories, fat, protein, and any other information you think is valuable. I also suggest giving them the number of meals they should be eating, especially if they need to get a lot of calories in one day. I want this to be really simple. I want it to be easy to use and intuitive. I want the user interface to be clean and easy to navigate.
+
+And I'd like to use an orange and black color theme.
+
+Keep it simple. Don't do anything too complicated. Let's get a working version first, and then later we'll add some more features.
+
+Prompt 2:
+
+Can you do two things? Or maybe it's three things, Claude. 
+One, produce a PRD document for our web page. 
+Two, produce a user document for our web page. 
+And three, add a hamburger, I guess it's called, menu to the web page to display those two documents. And then I will give it a quick run through, and if it looks good, we'll move it out to the repository. But first things first, a PRD and a user doc accessible through the hamburger menu.
+
+Prompt 3:
+
+Claude, that looks great. Good cogitation on your part. 
+Can you please proceed to push that out to the repository so we can access it online through GitHub's mechanism? 
+Thank you very much.</pre>
+    <ul class="links">
+      <li><a href="https://faw987.github.io/macro-tracker.html" target="_blank" rel="noopener">Macro Planner</a><span class="meta">: the page those prompts produced</span></li>
+      <li><a href="https://www.youtube.com/watch?v=vXuQJ3Z-T4E" target="_blank" rel="noopener">A Twilight Zone moment</a><span class="meta">: a short clip in which a man speaks people into existence, a little like how we speak programs into existence</span></li>
+    </ul>
+  </section>
+
   <div class="notice">
     <strong>This page is under construction. Check back soon!</strong>
     More will be added here as the class gets closer.
@@ -164,7 +207,7 @@
     <code>View Page Source</code> (in Chrome or Edge press <code>Ctrl+U</code>, or <code>⌥⌘U</code> on a Mac).
   </p>
   <!-- VERSION: bump this line (and the version meta tag in <head>) with each published change. -->
-  <p class="version">Version 1.0 &middot; <time datetime="2026-12-07">December 7, 2026</time></p>
+  <p class="version">Version 2.0 &middot; <time datetime="2026-12-10">December 10, 2026</time></p>
 </footer>
 
 <!--
